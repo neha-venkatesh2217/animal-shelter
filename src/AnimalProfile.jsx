@@ -1,7 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { formatAge, publicAnimalId } from "./animalDetails";
+import AnimalEditor from './AnimalEditor';
+import AnimalMedia from './AnimalMedia';
+import AnimalSlideshow from './AnimalSlideshow';
 
-export default function AnimalProfile({ animalId }) {
+export default function AnimalProfile({ animalId, user }) {
+  const canEdit = ['staff', 'owner'].includes(user?.role);
+  const [editing, setEditing] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [media, setMedia] = useState([]);
+  const mediaEditor = useRef(null);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [mediaDirty, setMediaDirty] = useState(false);
+  async function saveMedia() {
+    setSaving(true); setSaved(false); setSaveError('');
+    try { await mediaEditor.current?.savePending(); setSaved(true); }
+    catch (error) { setSaveError(error.message); }
+    finally { setSaving(false); }
+  }
   const [animal, setAnimal] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -11,7 +28,7 @@ export default function AnimalProfile({ animalId }) {
     const controller = new AbortController();
     async function loadProfile() {
       try {
-        const response = await fetch(`http://localhost:3001/api/animals/${encodeURIComponent(animalId)}`, {
+        const response = await fetch(`/api/animals/${encodeURIComponent(animalId)}`, {
           signal: controller.signal,
         });
         if (response.status === 404 || response.status === 400) {
@@ -44,10 +61,16 @@ export default function AnimalProfile({ animalId }) {
       {error && <div className="notice" role="alert"><h1>Animal profile</h1><p>{error}</p></div>}
       {!loading && !error && animal && (
         <>
+        {canEdit && <div className="profile-edit-actions">
+          <button className="edit-pet-button" type="button" disabled={saving || editing} onClick={() => { setEditing(true); setSaved(false); setSaveError(''); }}>Edit animal profile</button>
+          <button className="edit-pet-button" type={editing ? 'submit' : 'button'} form={editing ? 'animal-profile-editor' : undefined} disabled={saving || (!editing && !mediaDirty)} onClick={editing ? undefined : saveMedia}>{saving ? 'Saving…' : 'Save edit'}</button>
+        </div>}
+        {saveError && <p role="alert">{saveError}</p>}
+        {saved && !mediaDirty && !editing && <p role="status">Profile saved.</p>}
+        {canEdit && editing && <AnimalEditor animal={animal} formId="animal-profile-editor" beforeSave={() => mediaEditor.current?.savePending()} onSavingChange={setSaving} onCancel={() => setEditing(false)} onSaved={updated => { setAnimal(updated); setEditing(false); setSaved(true); setSaveError(''); }} />}
         <article className="profile-introduction" aria-labelledby="profile-heading">
           <div className="photo-placeholder">
-            <span className="photo-symbol" aria-hidden="true">&#9825;</span>
-            <span>Photo not yet available</span>
+            <AnimalSlideshow media={media} name={animal.name} />
           </div>
           <div className="profile-details">
             <p className="eyebrow">Meet our animals</p>
@@ -60,6 +83,7 @@ export default function AnimalProfile({ animalId }) {
             </dl>
           </div>
         </article>
+        <AnimalMedia ref={mediaEditor} animalId={animal.id} name={animal.name} canEdit={canEdit} onMediaChange={setMedia} deferred disabled={saving} onDirtyChange={setMediaDirty} />
         <section className="profile-about" aria-labelledby="about-heading">
           <h2 id="about-heading">About {animal.name || "this animal"}</h2>
           <div className="profile-story">

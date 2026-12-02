@@ -13,6 +13,7 @@ import { fileURLToPath } from "url";
 
 //import the database connection
 import db from "./db.js";
+import { currentUser, installAccess } from './access.js';
 
 //create the express application
 const app = express();
@@ -51,15 +52,15 @@ function escapeHtml(value) {
 }
 
 //let the homepage display the current session's username
-app.get("/api/session", (req, res) => {
+app.get("/api/session", async (req, res) => {
   res.set("Cache-Control", "no-store");
-  res.json({ user: req.session.user || null });
+  res.json({ user: await currentUser(req) });
 });
 
 //only logged-in users can open their profile
 app.get("/profile", (req, res) => {
   res.set("Cache-Control", "no-store");
-  if (!req.session.user) return res.redirect("http://localhost:5173/login.html");
+  if (!req.session.user) return res.redirect("/login.html");
   const username = escapeHtml(req.session.user.username);
   res.send(`<!doctype html>
 <html lang="en">
@@ -73,13 +74,13 @@ app.get("/profile", (req, res) => {
   <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="site-header">
     <div class="header-inner page-width">
-      <a class="brand" href="http://localhost:5173/">
+      <a class="brand" href="/">
         <span class="brand-mark" aria-hidden="true">AS</span>
         <span>Animal Shelter<small>Placeholder shelter name</small></span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
-        <a href="http://localhost:5173/">Home</a>
-        <a href="http://localhost:5173/#find-an-animal">Find an Animal</a>
+        <a href="/">Home</a>
+        <a href="/#find-an-animal">Find an Animal</a>
       </nav>
       <nav class="account-links" aria-label="Account">
         <a href="/profile" aria-current="page">My profile</a>
@@ -92,7 +93,7 @@ app.get("/profile", (req, res) => {
       <p class="eyebrow">Your account</p>
       <h1 id="profile-heading">Welcome, ${username}!</h1>
       <p>You are logged in as <strong>${username}</strong>.</p>
-      <p><a href="http://localhost:5173/#find-an-animal">Find an animal</a></p>
+      <p><a href="/#find-an-animal">Find an animal</a></p>
       <p><a href="/logout">Logout</a></p>
     </section>
   </main>
@@ -108,7 +109,7 @@ app.get("/logout", (req, res) => {
     res.clearCookie("shelter.sid", {
       path: "/", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production"
     });
-    res.redirect("http://localhost:5173/login.html");
+    res.redirect("/login.html");
   });
 });
 
@@ -124,8 +125,14 @@ app.get("/api/animals", async (req, res) => {
     //return only public fields so future staff notes stay private
     const [rows] = await db.query("SELECT id, name, species, age, breed_type FROM animals");
 
-    //send the animals to react
-    res.json(rows);
+    const [media] = await db.query('SELECT id, animal_id, mime_type FROM animal_media ORDER BY id');
+    const byAnimal = new Map();
+    for (const item of media) {
+      if (!byAnimal.has(item.animal_id)) byAnimal.set(item.animal_id, []);
+      byAnimal.get(item.animal_id).push({ id: item.id, mime_type: item.mime_type, url: `/api/media/${item.id}` });
+    }
+    res.set('Cache-Control', 'no-store');
+    res.json(rows.map(animal => ({ ...animal, media: byAnimal.get(animal.id) || [] })));
   } catch (error) {
     //display the error
     console.error(error);
@@ -283,8 +290,14 @@ app.post("/login", async (req, res) => {
 });
 
 
+installAccess(app);
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  res.status(error.status === 413 ? 413 : 500).json({ error: error.status === 413 ? 'File exceeds the 25 MB limit.' : 'Could not complete the request. Please try again.' });
+});
+
 //start the server on port 3001
-app.listen(3001, () => {
+export const server = app.listen(3001, "127.0.0.1", () => {
   //display a message when the server starts
   console.log("Server running on http://localhost:3001");
 });

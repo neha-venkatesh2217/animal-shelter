@@ -1,0 +1,31 @@
+.pet-editor, .owner-pets > article { margin-block: 24px; padding: 24px; border: 1px solid #757d6f; border-radius: 12px; overflow-wrap: anywhere; }
+.pet-editor fieldset { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+.pet-editor label, .upload-control, .owner-user label { display: flex; flex-direction: column; gap: 6px; margin-block: 12px; font-weight: 650; }
+.pet-editor input, .pet-editor textarea, .owner-user select { padding: 10px; border: 1px solid #757d6f; border-radius: 8px; background: #fffdf5; color: #2d0000; font: inherit; width: 100%; }
+.pet-editor textarea { resize: vertical; }
+.profile-cover { width: 100%; height: 100%; max-height: 600px; object-fit: cover; }
+.pet-editor button, .pet-media button, .owner-page button, .edit-pet-button { padding: 10px 18px; border: 1px solid #757d6f; border-radius: 24px; background: #87a96b; color: #2d0000; font: inherit; cursor: pointer; }
+.editor-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.edit-pet-button { display: block; margin-bottom: 24px; }
+.profile-edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.edit-pet-button:disabled { opacity: .6; cursor: default; }
+.photo-placeholder { position: relative; }
+.animal-slideshow { position: absolute; inset: 0; overflow: hidden; }
+.animal-slideshow > img { width: 100%; height: 100%; object-fit: cover; }
+.slideshow-controls { position: absolute; bottom: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.slideshow-controls button, .slideshow-controls span { border: 0; border-radius: 12px; padding: 4px 8px; background: #182018e6; color: #fff; font: inherit; font-size: 12px; }
+.slideshow-controls button { cursor: pointer; min-height: 28px; }
+.pet-media { margin-block: 24px; }
+.pet-media h2 { margin-bottom: 16px; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.media-grid img, .media-grid video { width: 100%; max-height: 420px; object-fit: contain; border-radius: 12px; background: #182018; }
+.upload-control input { max-width: 100%; font: inherit; }
+.owner-page { padding-block: 32px 64px; }
+.owner-page > h2 { margin-top: 32px; }
+.owner-pets dl > div { margin-block: 10px; }
+.owner-pets dt { font-weight: 650; }
+.owner-pets dd { margin: 0; white-space: pre-wrap; }
+.owner-user { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; border-bottom: 1px solid #757d6f; overflow-wrap: anywhere; }
+.owner-user > * { min-width: 0; max-width: 100%; }
+.owner-page button:disabled, .pet-media button:disabled { opacity: .6; cursor: wait; }
+html[data-theme="dark"] .pet-editor textarea { background: #181b18; color: #f3ede4; }

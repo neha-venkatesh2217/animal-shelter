@@ -4,10 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/start.js",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "node scripts/start.js --preview",
+    "start": "node scripts/start.js",
+    "test": "node --test server/session.test.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

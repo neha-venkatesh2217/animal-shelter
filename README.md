@@ -1,16 +1,15 @@
-# React + Vite
+# Animal Shelter
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Run npm install once, then npm run dev (or npm start) to start the website and backend together. On Windows PowerShell, use npm.cmd if script execution is disabled.
 
-Currently, two official plugins are available:
+Open http://localhost:5173. The launcher checks MySQL using the existing .env settings (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, and optional DB_PORT) before starting the API and website. The configured database must be reachable and contain the shelter's existing tables. No separate backend command is needed. Press Ctrl+C to stop both services.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+The website proxies API, login, registration, logout, and profile requests to the local backend on port 3001. Keep that port and the website's port available. Frontend changes reload automatically; restart after backend changes.
 
-## React Compiler
+Run npm run build, then npm run preview to check the built website at http://localhost:4173 with the backend connected. This is a local preview, not a production hosting setup.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Run npm test to verify registration, login, sessions, and logout with an in-memory account, without creating database users.
 
-## Expanding the ESLint configuration
+Owner access is at /owner-access after logging in as the designated owner. Owners can edit all pet fields and media and grant or revoke staff access for existing accounts. Staff can edit pet profiles and upload/remove media; visitors and regular accounts remain read-only. Permissions are checked from the database on every protected request, so revocation takes effect immediately. New registrations never receive elevated privileges.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Startup creates the account_roles and animal_media tables if needed without changing existing pet records. Uploaded JPEG, PNG, WebP, MP4 and WebM files (up to 25 MB each) are stored in storage/media and served publicly through the API. Back up this directory together with the database. This local setup uses in-memory login sessions, so restarting requires logging in again.

@@ -2,9 +2,13 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import AnimalProfile from "./AnimalProfile";
+import AnimalSlideshow from './AnimalSlideshow';
+import OwnerAccess from './OwnerAccess';
+import './Management.css';
 import { publicAnimalId } from "./animalDetails";
 
 function App() {
+  const ownerPage = window.location.pathname === '/owner-access';
   //a profile url can be opened directly or shared with someone else
   const animalId = new URLSearchParams(window.location.search).get("animal");
   //store animals and the request state
@@ -20,7 +24,7 @@ function App() {
   //read the server session without storing login details in the browser
   useEffect(() => {
     const controller = new AbortController();
-    fetch("http://localhost:3001/api/session", {
+    fetch("/api/session", {
       credentials: "include", signal: controller.signal
     })
       .then((response) => {
@@ -89,7 +93,7 @@ function App() {
 
     async function loadAnimals() {
       try {
-        const response = await fetch("http://localhost:3001/api/animals", {
+        const response = await fetch("/api/animals", {
           signal: controller.signal,
         });
         if (!response.ok) throw new Error("Failed to load animals");
@@ -121,21 +125,26 @@ function App() {
           <nav aria-label="Main navigation">
             <a href="/" aria-current={animalId === null ? "page" : undefined}>Home</a>
             <a href="/#find-an-animal">Find an Animal</a>
+            {user?.role === 'owner' && <a href="/owner-access">Owner access</a>}
           </nav>
           <nav className="account-links" aria-label="Account">
             {user ? <>
               <span className="signed-in-user">Hello, {user.username}</span>
-              <a href="http://localhost:3001/logout">Logout</a>
+              <a href="/logout">Logout</a>
             </> : <>
             <a href="/login.html">Login</a>
             <a className="nav-register" href="/register.html">Register</a>
             </>}
+            <select className="theme-select" data-theme-select aria-label="Color theme" defaultValue={document.documentElement.dataset.theme || "light"}>
+              <option value="light">Light mode</option>
+              <option value="dark">Dark mode</option>
+            </select>
           </nav>
         </div>
       </header>
 
       <main id="main-content" className="page-width">
-        {animalId !== null ? <AnimalProfile key={animalId} animalId={animalId} /> : <>
+        {ownerPage ? (user?.role === 'owner' ? <OwnerAccess /> : <section className="profile-page"><h1>Owner access</h1><p>This page is available only to the owner. <a href="/login.html">Log in</a> with your owner account.</p></section>) : animalId !== null ? <AnimalProfile key={animalId} animalId={animalId} user={user} /> : <>
         <section className="introduction" aria-labelledby="welcome-heading">
           <p className="eyebrow">Small moments. Lasting connections.</p>
           <h1 id="welcome-heading">Meet your next companion.</h1>
@@ -214,10 +223,8 @@ function App() {
           <div className="animal-grid">
             {visibleAnimals.map((animal) => (
               <article className="animal-card" key={animal.id}>
-                {/*use a placeholder until real animal photos are available*/}
                 <div className="photo-placeholder">
-                  <span className="photo-symbol" aria-hidden="true">&#9825;</span>
-                  <span>Photo not yet available</span>
+                  <AnimalSlideshow media={animal.media} name={animal.name || 'Animal'} />
                 </div>
                 <div className="animal-details">
                   <span className="species-tag">{animal.species || "Species not recorded"}</span>

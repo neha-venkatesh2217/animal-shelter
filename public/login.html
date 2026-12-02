@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login | Animal Shelter</title>
   <link rel="stylesheet" href="/account.css" />
+  <link rel="stylesheet" href="/theme.css" />
+  <script src="/theme.js"></script>
   <script src="/account.js" defer></script>
 </head>
 <body>
@@ -22,6 +24,10 @@
       <nav class="account-links" aria-label="Account">
         <a href="/login.html" aria-current="page">Login</a>
         <a class="nav-register" href="/register.html">Register</a>
+        <select class="theme-select" data-theme-select aria-label="Color theme">
+          <option value="light">Light mode</option>
+          <option value="dark">Dark mode</option>
+        </select>
       </nav>
     </div>
   </header>
@@ -32,7 +38,7 @@
       <p class="intro">Enter your username and password to log in.</p>
       <!--send the form to the existing backend route-->
       <p id="form-error" role="alert"></p>
-      <form action="http://localhost:3001/login" method="POST">
+      <form action="/login" method="POST">
         <label for="username">Username</label>
         <input type="text" name="username" id="username" autocomplete="username" required />
         <label for="password">Password</label>

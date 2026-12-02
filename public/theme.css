@@ -1,0 +1,43 @@
+/* Only the new control affects light mode. */
+.account-links .theme-select {
+  min-height: 32px;
+  padding: 4px 18px 4px 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: right 9px center, right 5px center;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+.account-links .theme-select:hover { text-decoration-thickness: 2px; }
+.account-links .theme-select:focus-visible { outline: 3px solid #6d0808; outline-offset: 3px; }
+.theme-select option { background: #f8f5e9; color: #2d0000; }
+
+html[data-theme="dark"] { color-scheme: dark; color: #f3ede4; background: #181b18; }
+html[data-theme="dark"] .site-header { background: #181b18; border-color: #465046; }
+html[data-theme="dark"] :is(.animal-card, .profile-introduction, .account-card, .notice, .success-dialog, .skip-link) {
+  background: #232923;
+  color: #f3ede4;
+  border-color: #64745b;
+}
+html[data-theme="dark"] :is(.animals-section, .browse-controls, .profile-facts > div) { border-color: #465046; }
+html[data-theme="dark"] :is(input, select) { background: #181b18; color: #f3ede4; border-color: #7e8d76; }
+html[data-theme="dark"] input::placeholder { color: #b7beb2; opacity: 1; }
+html[data-theme="dark"] :is(.photo-placeholder, .species-tag) { background: #3b5032; color: #f3ede4; }
+html[data-theme="dark"] :is(.eyebrow, #form-error:not(:empty)) { color: #f3a6a0; border-color: #f3a6a0; }
+html[data-theme="dark"] :is(.brand-mark, .profile-link) { background: #802b2b; color: #fffdf5; }
+html[data-theme="dark"] :is(.site-footer, footer) { background: #101410; color: #f3ede4; }
+html[data-theme="dark"] .success-dialog::backdrop { background: #0009; }
+html[data-theme="dark"] :focus-visible { outline-color: #f3a6a0; }
+html[data-theme="dark"] .theme-select { background-color: transparent; outline-color: #f3a6a0; }
+html[data-theme="dark"] .theme-select option { background: #181b18; color: #f3ede4; }
