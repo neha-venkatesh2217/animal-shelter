@@ -1,3 +1,4 @@
+//manage pet information and staff permissions for the owner
 import { useEffect, useState } from 'react';
 import AnimalEditor, { api } from './AnimalEditor';
 import AnimalMedia from './AnimalMedia';

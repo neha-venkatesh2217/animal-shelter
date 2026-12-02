@@ -1,3 +1,4 @@
+//preview upload and remove animal media with staff permissions
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { api } from './AnimalEditor';
 

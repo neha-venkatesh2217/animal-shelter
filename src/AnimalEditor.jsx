@@ -1,3 +1,4 @@
+//edit and save the public animal profile fields
 import { useState } from 'react';
 
 const labels = { name: 'Name', species: 'Species', age: 'Age (years)', breed_type: 'Breed/type', description: 'Personality and story', ideal_home: 'Ideal home', care_needs: 'Care needs and routine' };

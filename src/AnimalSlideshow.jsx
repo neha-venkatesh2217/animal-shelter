@@ -1,3 +1,4 @@
+//show animal photos with looping previous and next controls
 import { useState } from 'react';
 
 export default function AnimalSlideshow({ media = [], name }) {

@@ -1,3 +1,4 @@
+//configure javascript and react source checks
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'

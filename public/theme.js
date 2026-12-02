@@ -1,10 +1,10 @@
-// Apply the saved preference before the page renders, including account pages.
+//apply the saved preference before the page renders, including account pages.
 (() => {
   const key = "animal-shelter-theme";
   let theme = "light";
   try {
     if (localStorage.getItem(key) === "dark") theme = "dark";
-  } catch { /* The selector still works when browser storage is unavailable. */ }
+  } catch { /*the selector still works when browser storage is unavailable.*/ }
 
   function applyTheme() {
     document.documentElement.dataset.theme = theme;
@@ -19,7 +19,7 @@
     if (!event.target.matches("[data-theme-select]")) return;
     theme = event.target.value === "dark" ? "dark" : "light";
     applyTheme();
-    try { localStorage.setItem(key, theme); } catch { /* Keep the session preference. */ }
+    try { localStorage.setItem(key, theme); } catch { /*keep the session preference.*/ }
   });
   window.addEventListener("storage", (event) => {
     if (event.key !== key && event.key !== null) return;

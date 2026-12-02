@@ -1,3 +1,4 @@
+//create role and media tables without changing existing records
 import db from './db.js';
 
 export async function ensureAccessSchema() {

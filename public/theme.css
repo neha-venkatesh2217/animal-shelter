@@ -1,4 +1,38 @@
-/* Only the new control affects light mode. */
+/*define shared light colors without changing the existing appearance*/
+:root {
+  --theme-text: #2d0000;
+  --theme-page: #f8f5e9;
+  --theme-divider: #2d000026;
+  --theme-surface: #fffdf5;
+  --theme-surface-border: #757d6f;
+  --theme-input-border: #757d6f;
+  --theme-placeholder: #757d6f;
+  --theme-photo: #87a96b;
+  --theme-focus: #6d0808;
+  --theme-accent: #6d0808;
+  --theme-on-accent: #fffdf5;
+  --theme-footer: #2d0000;
+  --theme-backdrop: #2d000099;
+}
+
+/*switch the palette when vanilla javascript changes the theme attribute*/
+html[data-theme="dark"] {
+  --theme-text: #f3ede4;
+  --theme-page: #181b18;
+  --theme-divider: #465046;
+  --theme-surface: #232923;
+  --theme-surface-border: #64745b;
+  --theme-input-border: #7e8d76;
+  --theme-placeholder: #b7beb2;
+  --theme-photo: #3b5032;
+  --theme-focus: #f3a6a0;
+  --theme-accent: #802b2b;
+  --theme-on-accent: #fffdf5;
+  --theme-footer: #101410;
+  --theme-backdrop: #0009;
+}
+
+/*only the new control affects light mode.*/
 .account-links .theme-select {
   min-height: 32px;
   padding: 4px 18px 4px 4px;
@@ -20,24 +54,24 @@
   cursor: pointer;
 }
 .account-links .theme-select:hover { text-decoration-thickness: 2px; }
-.account-links .theme-select:focus-visible { outline: 3px solid #6d0808; outline-offset: 3px; }
-.theme-select option { background: #f8f5e9; color: #2d0000; }
+.account-links .theme-select:focus-visible { outline: 3px solid var(--theme-focus); outline-offset: 3px; }
+.theme-select option { background: var(--theme-page); color: var(--theme-text); }
 
-html[data-theme="dark"] { color-scheme: dark; color: #f3ede4; background: #181b18; }
-html[data-theme="dark"] .site-header { background: #181b18; border-color: #465046; }
+html[data-theme="dark"] { color-scheme: dark; color: var(--theme-text); background: var(--theme-page); }
+html[data-theme="dark"] .site-header { background: var(--theme-page); border-color: var(--theme-divider); }
 html[data-theme="dark"] :is(.animal-card, .profile-introduction, .account-card, .notice, .success-dialog, .skip-link) {
-  background: #232923;
-  color: #f3ede4;
-  border-color: #64745b;
+  background: var(--theme-surface);
+  color: var(--theme-text);
+  border-color: var(--theme-surface-border);
 }
-html[data-theme="dark"] :is(.animals-section, .browse-controls, .profile-facts > div) { border-color: #465046; }
-html[data-theme="dark"] :is(input, select) { background: #181b18; color: #f3ede4; border-color: #7e8d76; }
-html[data-theme="dark"] input::placeholder { color: #b7beb2; opacity: 1; }
-html[data-theme="dark"] :is(.photo-placeholder, .species-tag) { background: #3b5032; color: #f3ede4; }
-html[data-theme="dark"] :is(.eyebrow, #form-error:not(:empty)) { color: #f3a6a0; border-color: #f3a6a0; }
-html[data-theme="dark"] :is(.brand-mark, .profile-link) { background: #802b2b; color: #fffdf5; }
-html[data-theme="dark"] :is(.site-footer, footer) { background: #101410; color: #f3ede4; }
-html[data-theme="dark"] .success-dialog::backdrop { background: #0009; }
-html[data-theme="dark"] :focus-visible { outline-color: #f3a6a0; }
-html[data-theme="dark"] .theme-select { background-color: transparent; outline-color: #f3a6a0; }
-html[data-theme="dark"] .theme-select option { background: #181b18; color: #f3ede4; }
+html[data-theme="dark"] :is(.animals-section, .browse-controls, .profile-facts > div) { border-color: var(--theme-divider); }
+html[data-theme="dark"] :is(input, select) { background: var(--theme-page); color: var(--theme-text); border-color: var(--theme-input-border); }
+html[data-theme="dark"] input::placeholder { color: var(--theme-placeholder); opacity: 1; }
+html[data-theme="dark"] :is(.photo-placeholder, .species-tag) { background: var(--theme-photo); color: var(--theme-text); }
+html[data-theme="dark"] :is(.eyebrow, #form-error:not(:empty)) { color: var(--theme-focus); border-color: var(--theme-focus); }
+html[data-theme="dark"] :is(.brand-mark, .profile-link) { background: var(--theme-accent); color: var(--theme-on-accent); }
+html[data-theme="dark"] :is(.site-footer, footer) { background: var(--theme-footer); color: var(--theme-text); }
+html[data-theme="dark"] .success-dialog::backdrop { background: var(--theme-backdrop); }
+html[data-theme="dark"] :focus-visible { outline-color: var(--theme-focus); }
+html[data-theme="dark"] .theme-select { background-color: transparent; outline-color: var(--theme-focus); }
+html[data-theme="dark"] .theme-select option { background: var(--theme-page); color: var(--theme-text); }

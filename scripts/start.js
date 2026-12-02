@@ -30,7 +30,7 @@ try {
   if (!backend.listening) await once(backend, 'listening');
 
   const hostIndex = process.argv.indexOf('--host');
-  // Use IPv4 loopback so both the numeric URL and localhost work on Windows.
+  //use ipv4 loopback so both the numeric url and localhost work on windows.
   const host = hostIndex === -1 ? '127.0.0.1' : process.argv[hostIndex + 1] || '127.0.0.1';
   if (process.argv.includes('--preview')) {
     frontend = await preview({ preview: { host } });

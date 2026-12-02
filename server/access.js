@@ -1,3 +1,4 @@
+//enforce staff and owner permissions on protected requests
 import express from 'express';
 import crypto from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
