@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { formatAge, publicAnimalId } from "./animalDetails";
-import AnimalEditor from './AnimalEditor';
+import AnimalEditor, { api } from './AnimalEditor';
 import AnimalMedia from './AnimalMedia';
 import AnimalSlideshow from './AnimalSlideshow';
 
@@ -13,6 +13,15 @@ export default function AnimalProfile({ animalId, user }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [mediaDirty, setMediaDirty] = useState(false);
+  //confirm deletion before removing the profile and returning to the animal list
+  async function deleteAnimal() {
+    if (!window.confirm(`Permanently delete ${animal.name}'s profile and all its photos and videos? This cannot be undone.`)) return;
+    setSaving(true); setSaveError(''); setSaved(false);
+    try {
+      await api(`/api/animals/${animal.id}`, { method: 'DELETE' });
+      window.location.assign('/#find-an-animal');
+    } catch (error) { setSaveError(error.message); setSaving(false); }
+  }
   async function saveMedia() {
     setSaving(true); setSaved(false); setSaveError('');
     try { await mediaEditor.current?.savePending(); setSaved(true); }
@@ -50,8 +59,8 @@ export default function AnimalProfile({ animalId, user }) {
   }, [animalId]);
 
   useEffect(() => {
-    document.title = animal ? `${animal.name || "Animal profile"} | Animal Shelter` : "Animal profile | Animal Shelter";
-    return () => { document.title = "Animal Shelter"; };
+    document.title = animal ? `${animal.name || "Animal profile"} | Georgia Animal Shelter` : "Animal profile | Georgia Animal Shelter";
+    return () => { document.title = "Georgia Animal Shelter"; };
   }, [animal]);
 
   return (
@@ -64,10 +73,11 @@ export default function AnimalProfile({ animalId, user }) {
         {canEdit && <div className="profile-edit-actions">
           <button className="edit-pet-button" type="button" disabled={saving || editing} onClick={() => { setEditing(true); setSaved(false); setSaveError(''); }}>Edit animal profile</button>
           <button className="edit-pet-button" type={editing ? 'submit' : 'button'} form={editing ? 'animal-profile-editor' : undefined} disabled={saving || (!editing && !mediaDirty)} onClick={editing ? undefined : saveMedia}>{saving ? 'Saving…' : 'Save edit'}</button>
+          {user?.role === 'staff' && <button className="edit-pet-button delete-pet-button" type="button" disabled={saving} onClick={deleteAnimal}>Delete animal profile</button>}
         </div>}
         {saveError && <p role="alert">{saveError}</p>}
         {saved && !mediaDirty && !editing && <p role="status">Profile saved.</p>}
-        {canEdit && editing && <AnimalEditor animal={animal} formId="animal-profile-editor" beforeSave={() => mediaEditor.current?.savePending()} onSavingChange={setSaving} onCancel={() => setEditing(false)} onSaved={updated => { setAnimal(updated); setEditing(false); setSaved(true); setSaveError(''); }} />}
+        {canEdit && editing && <AnimalEditor animal={animal} canEditId={user?.role === 'staff'} formId="animal-profile-editor" beforeSave={() => mediaEditor.current?.savePending()} onSavingChange={setSaving} onCancel={() => setEditing(false)} onSaved={updated => { setAnimal(updated); setEditing(false); setSaved(true); setSaveError(''); }} />}
         <article className="profile-introduction" aria-labelledby="profile-heading">
           <div className="photo-placeholder">
             <AnimalSlideshow media={media} name={animal.name} />
@@ -75,7 +85,7 @@ export default function AnimalProfile({ animalId, user }) {
           <div className="profile-details">
             <p className="eyebrow">Meet our animals</p>
             <h1 id="profile-heading">{animal.name || "Name not recorded"}</h1>
-            <p className="public-id">Animal ID: {publicAnimalId(animal.id)}</p>
+            <p className="public-id">Animal ID: {publicAnimalId(animal)}</p>
             <dl className="profile-facts">
               <div><dt>Species</dt><dd>{animal.species || "Not recorded"}</dd></div>
               <div><dt>Breed/type</dt><dd>{animal.breed_type?.trim() || "Not recorded"}</dd></div>

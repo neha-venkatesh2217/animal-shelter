@@ -1,6 +1,10 @@
-//derive a stable public label from the permanent database id
-export function publicAnimalId(id) {
-  return `PET-${String(id).padStart(4, "0")}`;
+//display the editable public identifier without changing profile links
+export function speciesPrefix(species) {
+  return (String(species || '').replace(/[^a-z]/gi, '').toUpperCase() + 'XXX').slice(0, 3);
+}
+
+export function publicAnimalId(animal) {
+  return `${animal.id_prefix || speciesPrefix(animal.species)}-${String(animal.id_number ?? animal.id).padStart(4, "0")}`;
 }
 
 export function formatAge(age) {

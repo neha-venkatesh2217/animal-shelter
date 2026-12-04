@@ -38,7 +38,7 @@ export default function OwnerAccess() {
     <h2>All pets</h2>
     {!loading && !error && !animals.length && <p>No animals listed yet.</p>}
     <div className="owner-pets">{animals.map(animal => <article key={animal.id}>
-      <h3>{animal.name} <small>{publicAnimalId(animal.id)}</small></h3>
+      <h3>{animal.name} <small>{publicAnimalId(animal)}</small></h3>
       <dl>{[['Species', 'species'], ['Age', 'age'], ['Breed/type', 'breed_type'], ['Description', 'description'], ['Ideal home', 'ideal_home'], ['Care needs', 'care_needs']].map(([label, key]) => <div key={key}><dt>{label}</dt><dd>{animal[key] ?? 'Not recorded'}</dd></div>)}</dl>
       <a href={`/?animal=${animal.id}`}>View public profile</a>{' '}
       <button type="button" onClick={() => { setSelected(animal.id); setStatus(''); }}>Edit pet</button>

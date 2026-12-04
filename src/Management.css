@@ -9,7 +9,12 @@
 .editor-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .edit-pet-button { display: block; margin-bottom: 24px; }
 .profile-edit-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+/*keep staff profile creation beside the existing animal heading*/
+.animals-heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.add-animal-button { margin-bottom: 0; }
 .edit-pet-button:disabled { opacity: .6; cursor: default; }
+.edit-pet-button.delete-pet-button { background: #fff0ee; color: #a32222; border-color: #a32222; }
+html[data-theme="dark"] .edit-pet-button.delete-pet-button { background: #442322; color: var(--theme-focus); border-color: var(--theme-focus); }
 .photo-placeholder { position: relative; }
 .animal-slideshow { position: absolute; inset: 0; overflow: hidden; }
 .animal-slideshow > img { width: 100%; height: 100%; object-fit: cover; }

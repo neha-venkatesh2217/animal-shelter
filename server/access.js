@@ -4,6 +4,7 @@ import crypto from 'node:crypto';
 import { mkdir, writeFile, unlink } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import db from './db.js';
+import { saveAnimal } from './animal-ids.js';
 
 const uploads = new URL('../storage/media/', import.meta.url);
 const fields = ['name', 'species', 'age', 'breed_type', 'description', 'ideal_home', 'care_needs'];
@@ -30,8 +31,37 @@ export function requireRole(...roles) {
 export function installAccess(app) {
   const staff = requireRole('staff', 'owner');
   const owner = requireRole('owner');
+  app.get('/api/animal-id-next', staff, async (req, res) => {
+    const [rows] = await db.query('SELECT next_number FROM animal_id_sequence WHERE id = 1');
+    res.set('Cache-Control', 'no-store').json({ number: Number(rows[0].next_number) });
+  });
+  //staff and owners can add species and breeds while age additions remain staff-only
+  app.get('/api/animal-options', async (req, res) => {
+    const [rows] = await db.query('SELECT id, kind, value, species FROM animal_options ORDER BY id');
+    res.set('Cache-Control', 'no-store').json(rows);
+  });
+  app.post('/api/animal-options', staff, async (req, res) => {
+    const { kind, value, species = '' } = req.body || {};
+    if (kind === 'age' && req.account.role !== 'staff') return res.status(403).json({ error: 'Only staff can add ages.' });
+    if (!['species', 'breed_type', 'age'].includes(kind) || typeof value !== 'string' || typeof species !== 'string') return res.status(400).json({ error: 'Choose a valid option type and value.' });
+    let normalized = value.trim().toLowerCase();
+    const parent = kind === 'breed_type' ? species.trim().toLowerCase() : '';
+    if (!normalized || normalized === 'unknown' || normalized.length > (kind === 'species' ? 50 : 100)) return res.status(400).json({ error: 'Enter a valid species, breed/type, or age.' });
+    if (kind === 'breed_type' && (!parent || parent === 'unknown' || parent.length > 50)) return res.status(400).json({ error: 'Enter the species for this breed/type.' });
+    if (kind === 'age') {
+      if (!/^\d+$/.test(normalized) || Number(normalized) > 200) return res.status(400).json({ error: 'Age must be a whole number from 0 to 200 years.' });
+      normalized = String(Number(normalized));
+    }
+    try {
+      const [result] = await db.query('INSERT INTO animal_options (kind, value, species) VALUES (?, ?, ?)', [kind, normalized, parent]);
+      res.status(201).json({ id: result.insertId, kind, value: normalized, species: parent });
+    } catch (error) {
+      if (error.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: 'This option already exists.' });
+      throw error;
+    }
+  });
   app.get('/api/owner/animals', owner, async (req, res) => {
-    const [rows] = await db.query('SELECT id, name, species, age, breed_type, description, ideal_home, care_needs FROM animals ORDER BY id');
+    const [rows] = await db.query('SELECT id, id_prefix, id_number, name, species, age, breed_type, description, ideal_home, care_needs FROM animals ORDER BY id');
     res.json(rows);
   });
   app.get('/api/owner/users', owner, async (req, res) => {
@@ -54,10 +84,11 @@ export function installAccess(app) {
     } catch (error) { await connection.rollback(); throw error; }
     finally { connection.release(); }
   });
-  app.put('/api/animals/:id', staff, async (req, res) => {
+  //validate new and existing animal profiles with the same rules
+  function validateAnimal(req, res, next) {
     const values = {};
     for (const field of fields) {
-      const value = req.body[field];
+      const value = req.body?.[field];
       if (field === 'age') {
         if (value !== null && (!Number.isInteger(value) || value < 0 || value > 200)) return res.status(400).json({ error: 'Age must be a whole number from 0 to 200, or blank.' });
       } else if (typeof value !== 'string' || value.length > (field === 'species' ? 50 : ['name', 'breed_type'].includes(field) ? 100 : 15000)) {
@@ -66,10 +97,40 @@ export function installAccess(app) {
       values[field] = typeof value === 'string' ? value.trim() : value;
     }
     if (!values.name || !values.species) return res.status(400).json({ error: 'Name and species are required.' });
-    const [existing] = await db.query('SELECT id FROM animals WHERE id = ?', [req.params.id]);
-    if (!existing.length) return res.status(404).json({ error: 'Animal not found.' });
-    await db.query(`UPDATE animals SET ${fields.map(f => `${f} = ?`).join(', ')} WHERE id = ?`, [...fields.map(f => values[f]), req.params.id]);
-    res.json({ id: existing[0].id, ...values });
+    req.animalValues = values;
+    next();
+  }
+  //only staff and the owner can create public animal profiles
+  app.post('/api/animals', staff, validateAnimal, async (req, res) => {
+    try {
+      const animal = await saveAnimal(db, { values: req.animalValues, fields, role: req.account.role, prefix: req.body.id_prefix, number: req.body.id_number });
+      res.status(201).json({ ...animal, media: [] });
+    } catch (error) { if (error.status) return res.status(error.status).json({ error: error.message }); throw error; }
+  });
+  app.put('/api/animals/:id', staff, validateAnimal, async (req, res) => {
+    try {
+      res.json(await saveAnimal(db, { id: req.params.id, values: req.animalValues, fields, role: req.account.role, prefix: req.body.id_prefix, number: req.body.id_number }));
+    } catch (error) { if (error.status) return res.status(error.status).json({ error: error.message }); throw error; }
+  });
+  //only the staff role can delete an animal and its associated media
+  app.delete('/api/animals/:id', requireRole('staff'), async (req, res) => {
+    if (!/^[1-9]\d*$/.test(req.params.id) || !Number.isSafeInteger(Number(req.params.id))) return res.status(400).json({ error: 'Invalid animal ID.' });
+    const connection = await db.getConnection();
+    let media = [];
+    try {
+      await connection.beginTransaction();
+      const [animals] = await connection.query('SELECT id FROM animals WHERE id = ? FOR UPDATE', [req.params.id]);
+      if (!animals.length) { await connection.rollback(); return res.status(404).json({ error: 'Animal not found.' }); }
+      [media] = await connection.query('SELECT filename FROM animal_media WHERE animal_id = ?', [req.params.id]);
+      await connection.query('DELETE FROM animal_media WHERE animal_id = ?', [req.params.id]);
+      await connection.query('DELETE FROM animals WHERE id = ?', [req.params.id]);
+      await connection.commit();
+    } catch (error) { await connection.rollback(); throw error; }
+    finally { connection.release(); }
+    await Promise.all(media.map(item => unlink(new URL(item.filename, uploads)).catch(error => {
+      if (error.code !== 'ENOENT') console.error('Could not remove deleted animal media:', error.code);
+    })));
+    res.json({ message: 'Animal profile deleted.' });
   });
   app.get('/api/animals/:id/media', async (req, res) => {
     const [rows] = await db.query('SELECT id, mime_type FROM animal_media WHERE animal_id = ? ORDER BY id', [req.params.id]);

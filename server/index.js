@@ -67,7 +67,7 @@ app.get("/profile", (req, res) => {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Your profile | Animal Shelter</title>
+  <title>Your profile | Georgia Animal Shelter</title>
   <link rel="stylesheet" href="/account.css" />
 </head>
 <body>
@@ -75,8 +75,8 @@ app.get("/profile", (req, res) => {
   <header class="site-header">
     <div class="header-inner page-width">
       <a class="brand" href="/">
-        <span class="brand-mark" aria-hidden="true">AS</span>
-        <span>Animal Shelter<small>Placeholder shelter name</small></span>
+        <span class="brand-mark" aria-hidden="true"><img src="/peach.svg" alt="" /></span>
+        <span>Georgia Animal Shelter</span>
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a href="/">Home</a>
@@ -123,7 +123,7 @@ app.get("/", (req, res) => {
 app.get("/api/animals", async (req, res) => {
   try {
     //return only public fields so future staff notes stay private
-    const [rows] = await db.query("SELECT id, name, species, age, breed_type FROM animals");
+    const [rows] = await db.query("SELECT id, id_prefix, id_number, name, species, age, breed_type FROM animals");
 
     const [media] = await db.query('SELECT id, animal_id, mime_type FROM animal_media ORDER BY id');
     const byAnimal = new Map();
@@ -150,7 +150,7 @@ app.get("/api/animals/:id", async (req, res) => {
 
   try {
     const [rows] = await db.query(
-      "SELECT id, name, species, age, breed_type, description, ideal_home, care_needs FROM animals WHERE id = ?",
+      "SELECT id, id_prefix, id_number, name, species, age, breed_type, description, ideal_home, care_needs FROM animals WHERE id = ?",
       [req.params.id]
     );
     if (rows.length === 0) return res.status(404).json({ error: "Animal not found" });

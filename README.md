@@ -1,5 +1,7 @@
 # Animal Shelter
 
+Public animal IDs default to the first three letters of the species and a number, such as DOG-0004. Short species names are padded with X. Staff can override both parts in the profile editor. Numbers are unique across all animals and automatic numbering continues above the highest allocated number, including manual overrides. Deleted numbers are not reused automatically. Internal database keys and profile URLs stay unchanged when a public ID is edited.
+
 Run npm install once, then npm run dev (or npm start) to start the website and backend together. On Windows PowerShell, use npm.cmd if script execution is disabled.
 
 Open http://localhost:5173. The launcher checks MySQL using the existing .env settings (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, and optional DB_PORT) before starting the API and website. The configured database must be reachable and contain the shelter's existing tables. No separate backend command is needed. Press Ctrl+C to stop both services.
